@@ -1,0 +1,22 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+REPO="/storage/emulated/0/Documents/Obsidian"
+
+echo "Checking repository..."
+
+# Vérifier les modifications locales
+if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
+    echo "ERROR: Local changes detected."
+    echo "Commit or stash them before pulling."
+    exit 1
+fi
+
+echo "Pulling latest changes..."
+
+git -C "$REPO" pull --ff-only
+
+if [ $? -eq 0 ]; then
+    echo "Pull completed!"
+else
+    echo "Pull failed!"
+fi
