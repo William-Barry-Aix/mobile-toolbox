@@ -1,12 +1,14 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-REPO="~/storage/shared/Documents/Obsidian"
+REPO="$HOME/storage/shared/Documents/Obsidian"
 
 termux-notification \
     --title "Obsidian Git" \
     --content "Checking repository..."
 
 # Vérifier les modifications locales
+git -C "$REPO" status
+
 if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
     termux-notification \
         --title "Obsidian Git" \
