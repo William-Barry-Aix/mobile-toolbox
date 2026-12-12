@@ -1,0 +1,48 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+REPO="$HOME/storage/shared/Documents/Obsidian"
+
+message() {
+    echo "$1"
+    termux-toast "$1"
+}
+
+message "Checking repository..."
+if ! git -C "$REPO" status; then
+    message "ERROR: Could not check repository status."
+    exit 1
+fi
+
+message "Adding changes..."
+if ! git -C "$REPO" add --all; then
+    message "ERROR: Could not add changes."
+    exit 1
+fi
+
+git -C "$REPO" diff --cached --quiet
+diff_status=$?
+if [ "$diff_status" -eq 1 ]; then
+    if ! commit_message=$(date '+%Y-%m-%d %H:%M:%S'); then
+        message "ERROR: Could not determine the current date."
+        exit 1
+    fi
+    message "Committing changes..."
+    if ! git -C "$REPO" commit -m "$commit_message"; then
+        message "ERROR: Commit failed."
+        exit 1
+    fi
+elif [ "$diff_status" -ne 0 ]; then
+    message "ERROR: Could not check staged changes."
+    exit 1
+else
+    message "No changes to commit."
+fi
+
+message "Pushing changes..."
+if git -C "$REPO" push; then
+    message "Push completed successfully"
+    exit 0
+else
+    message "Push failed!"
+    exit 1
+fi
