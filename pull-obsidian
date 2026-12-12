@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-REPO="/storage/shared/Documents/Obsidian"
+REPO="~/storage/shared/Documents/Obsidian"
 
 termux-notification \
     --title "Obsidian Git" \
