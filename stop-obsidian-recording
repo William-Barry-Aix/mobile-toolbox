@@ -1,0 +1,25 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+STATE_DIR="$HOME/.local/state/obsidian-speech"
+FLAG="$STATE_DIR/Recording"
+
+if ! mkdir -p "$STATE_DIR"; then
+    echo "ERROR: Could not stop recording."
+    termux-toast "ERROR: Could not stop recording."
+    exit 1
+fi
+
+if ! temporary_flag=$(mktemp "$STATE_DIR/Recording.XXXXXX"); then
+    echo "ERROR: Could not create the recording flag."
+    termux-toast "ERROR: Could not create the recording flag."
+    exit 1
+fi
+
+if ! printf 'False\n' > "$temporary_flag" || ! mv -f "$temporary_flag" "$FLAG"; then
+    echo "ERROR: Could not stop recording; temporary flag: $temporary_flag"
+    termux-toast "ERROR: Could not stop recording."
+    exit 1
+fi
+
+echo "Recording will stop after the current recognition finishes."
+termux-toast "Recording will stop after the current recognition finishes."

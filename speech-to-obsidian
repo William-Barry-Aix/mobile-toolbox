@@ -1,0 +1,92 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+REPO="$HOME/storage/shared/Documents/Obsidian"
+STATE_DIR="$HOME/.local/state/obsidian-speech"
+FLAG="$STATE_DIR/Recording"
+LOCK="$STATE_DIR/recording.lock"
+
+message() {
+    echo "$1"
+    termux-toast "$1"
+}
+
+if [ ! -d "$REPO" ]; then
+    message "ERROR: Obsidian directory not found: $REPO"
+    exit 1
+fi
+
+if ! mkdir -p "$STATE_DIR"; then
+    message "ERROR: Could not create the recording state directory."
+    exit 1
+fi
+
+if ! mkdir "$LOCK"; then
+    message "ERROR: A recording may already be running; check $LOCK."
+    exit 1
+fi
+
+cleanup() {
+    if ! printf 'False\n' > "$FLAG"; then
+        echo "ERROR: Could not reset the recording flag." >&2
+    fi
+    if ! rmdir "$LOCK"; then
+        echo "ERROR: Could not release the recording lock: $LOCK" >&2
+    fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if ! printf 'True\n' > "$FLAG"; then
+    message "ERROR: Could not start recording."
+    exit 1
+fi
+
+if ! timestamp=$(date '+%Y-%m-%d_%H-%M-%S'); then
+    message "ERROR: Could not determine the current date."
+    exit 1
+fi
+
+note=""
+message "Recording started. Run stop-obsidian-recording to stop."
+
+while :; do
+    if ! IFS= read -r recording < "$FLAG"; then
+        message "ERROR: Could not read the recording flag."
+        exit 1
+    fi
+    if [ "$recording" = "False" ]; then
+        break
+    elif [ "$recording" != "True" ]; then
+        message "ERROR: Invalid recording flag: $recording"
+        exit 1
+    fi
+
+    echo "Listening..."
+    if ! transcription=$(termux-speech-to-text); then
+        message "ERROR: Speech recognition failed."
+        exit 1
+    fi
+
+    if [ -z "${transcription//[[:space:]]/}" ]; then
+        echo "No speech was recognized."
+        sleep 1
+        continue
+    fi
+
+    if [ -z "$note" ]; then
+        if ! note=$(mktemp "$REPO/Conversation-${timestamp}-XXXXXX.md"); then
+            message "ERROR: Could not create the Obsidian note."
+            exit 1
+        fi
+    fi
+
+    if ! printf '%s\n\n' "$transcription" >> "$note"; then
+        message "ERROR: Could not write the transcription to $note"
+        exit 1
+    fi
+    echo "Transcription saved: $note"
+done
+
+message "Recording stopped."
+exit 0
