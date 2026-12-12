@@ -2,21 +2,30 @@
 
 REPO="/storage/shared/Documents/Obsidian"
 
-echo "Checking repository..."
+termux-notification \
+    --title "Obsidian Git" \
+    --content "Checking repository..."
 
 # Vérifier les modifications locales
 if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
-    echo "ERROR: Local changes detected."
-    echo "Commit or stash them before pulling."
+    termux-notification \
+        --title "Obsidian Git" \
+        --content "ERROR: Local changes detected. Commit or stash them before pulling."
     exit 1
 fi
 
-echo "Pulling latest changes..."
+termux-notification \
+    --title "Obsidian Git" \
+    --content "Pulling latest changes..."
 
 git -C "$REPO" pull --ff-only
 
 if [ $? -eq 0 ]; then
-    echo "Pull completed!"
+    termux-notification \
+        --title "Obsidian Git" \
+        --content "Pull completed successfully"
 else
-    echo "Pull failed!"
+    termux-notification \
+        --title "Obsidian Git" \
+        --content "Pull failed!"
 fi
