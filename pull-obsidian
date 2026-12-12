@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-REPO="/storage/emulated/0/Documents/Obsidian"
+REPO="/storage/shared/Documents/Obsidian"
 
 echo "Checking repository..."
 
